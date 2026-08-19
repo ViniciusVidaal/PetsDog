@@ -47,19 +47,6 @@ a {
   text-decoration: none;
 }
 
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 998;
-  width: 100%;
-  height: 4px;
-  pointer-events: none;
-  transform: scaleX(0);
-  transform-origin: left center;
-  background: linear-gradient(90deg, var(--wine), var(--gold), var(--sage));
-}
-
 .preloader {
   position: fixed;
   inset: 0;
@@ -403,7 +390,12 @@ p {
 .btn--primary:hover,
 .btn--ghost:hover,
 .header-cta:hover {
+  transform: translateY(-2px) scale(1.04);
   box-shadow: 0 24px 58px rgba(240, 43, 90, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.fab:hover {
+  transform: translateY(-2px) scale(1.06);
 }
 
 .hero__actions .btn--primary {
