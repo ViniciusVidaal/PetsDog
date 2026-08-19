@@ -5,6 +5,13 @@ document.querySelectorAll('a[href^="https://wa.me/"]').forEach((link) => {
   link.href = WHATSAPP_URL;
 });
 
+document.querySelectorAll(".gallery-slide img").forEach((image) => {
+  image.addEventListener("error", () => {
+    image.closest(".gallery-slide")?.classList.add("has-image-error");
+    image.removeAttribute("src");
+  });
+});
+
 const preloader = document.querySelector(".preloader");
 window.addEventListener("load", () => {
   window.setTimeout(() => {
@@ -42,6 +49,92 @@ window.setInterval(() => {
   heroIndex = (heroIndex + 1) % heroSlides.length;
   heroSlides[heroIndex].classList.add("is-active");
 }, 5200);
+
+function setupDotsCarousel(cardsSelector, dotsSelector, interval = 4600) {
+  const cards = Array.from(document.querySelectorAll(cardsSelector));
+  const dotsContainer = document.querySelector(dotsSelector);
+  if (!cards.length || !dotsContainer) return;
+
+  let index = 0;
+  let timer;
+
+  function setActive(nextIndex) {
+    cards.forEach((card, cardIndex) => {
+      card.classList.toggle("is-active", cardIndex === nextIndex);
+    });
+
+    dotsContainer.querySelectorAll("button").forEach((dot, dotIndex) => {
+      dot.classList.toggle("is-active", dotIndex === nextIndex);
+      dot.setAttribute("aria-current", dotIndex === nextIndex ? "true" : "false");
+    });
+
+    index = nextIndex;
+  }
+
+  function restart() {
+    window.clearInterval(timer);
+    timer = window.setInterval(() => {
+      setActive((index + 1) % cards.length);
+    }, interval);
+  }
+
+  cards.forEach((_, cardIndex) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.setAttribute("aria-label", `Ver item ${cardIndex + 1}`);
+    dot.addEventListener("click", () => {
+      setActive(cardIndex);
+      restart();
+    });
+    dotsContainer.appendChild(dot);
+  });
+
+  setActive(0);
+  restart();
+}
+
+setupDotsCarousel(".care-card", ".care-dots");
+
+const gallerySlides = Array.from(document.querySelectorAll(".gallery-slide"));
+const galleryDots = document.querySelector(".gallery-dots");
+let galleryIndex = 0;
+let galleryTimer;
+
+function setGallery(index) {
+  galleryIndex = index % gallerySlides.length;
+
+  gallerySlides.forEach((slide, slideIndex) => {
+    slide.classList.toggle("is-active", slideIndex === galleryIndex);
+  });
+
+  galleryDots?.querySelectorAll("button").forEach((dot, dotIndex) => {
+    dot.classList.toggle("is-active", dotIndex === galleryIndex);
+    dot.setAttribute("aria-current", dotIndex === galleryIndex ? "true" : "false");
+  });
+}
+
+function startGalleryTimer() {
+  window.clearInterval(galleryTimer);
+  galleryTimer = window.setInterval(() => {
+    setGallery((galleryIndex + 1) % gallerySlides.length);
+  }, 4200);
+}
+
+if (gallerySlides.length && galleryDots) {
+  for (let index = 0; index < gallerySlides.length; index += 1) {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.setAttribute("aria-label", `Ver foto ${index + 1}`);
+    dot.addEventListener("click", () => {
+      setGallery(index);
+      startGalleryTimer();
+    });
+    galleryDots.appendChild(dot);
+  }
+
+  setGallery(0);
+  startGalleryTimer();
+}
 
 const testimonialCards = Array.from(document.querySelectorAll(".testimonial-card"));
 const testimonialDots = document.querySelector(".testimonial-dots");
@@ -117,13 +210,6 @@ function setupGsapAnimations() {
     delay: 0.35
   });
 
-  gsap.from(".hero__media img", {
-    scale: 1.08,
-    opacity: 0,
-    duration: 1.1,
-    delay: 0.25
-  });
-
   if (!ScrollTrigger) return;
 
   gsap.to(progress, {
@@ -162,18 +248,6 @@ function setupGsapAnimations() {
     }
   });
 
-  gsap.to(".hero__media", {
-    yPercent: 12,
-    scale: 0.94,
-    ease: "none",
-    scrollTrigger: {
-      trigger: ".hero",
-      start: "top top",
-      end: "bottom top",
-      scrub: 0.7
-    }
-  });
-
   gsap.utils.toArray("section").forEach((section) => {
     const head = section.querySelector(".section-head");
     if (!head) return;
@@ -192,10 +266,8 @@ function setupGsapAnimations() {
   });
 
   [
-    ".metrics article",
     ".service-card",
     ".check-grid span",
-    ".gallery-grid figure",
     ".method-grid article"
   ].forEach((selector) => {
     gsap.utils.toArray(selector).forEach((element, index) => {
@@ -231,7 +303,7 @@ function setupGsapAnimations() {
   });
 
   gsap.utils
-    .toArray(".service-card img, .gallery-grid img, .split__media img")
+    .toArray(".service-card img, .split__media img")
     .forEach((image) => {
       gsap.fromTo(
         image,
@@ -249,32 +321,6 @@ function setupGsapAnimations() {
         }
       );
     });
-
-  ScrollTrigger.matchMedia({
-    "(min-width: 769px)": function () {
-      gsap.to(".gallery-grid figure:nth-child(2)", {
-        y: -90,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".gallery",
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.8
-        }
-      });
-
-      gsap.to(".gallery-grid figure:nth-child(3)", {
-        y: 70,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".gallery",
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.8
-        }
-      });
-    }
-  });
 
   gsap.utils.toArray(".btn, .header-cta, .fab").forEach((button) => {
     button.addEventListener("mouseenter", () => {
