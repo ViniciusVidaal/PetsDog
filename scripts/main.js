@@ -1,5 +1,5 @@
 const WHATSAPP_URL =
-  "https://wa.me/5561992204378?text=Ol%C3%A1!%20Quero%20agendar%20um%20hor%C3%A1rio%20para%20meu%20pet.";
+  "https://wa.me/5561996861054?text=Ol%C3%A1!%20Quero%20agendar%20um%20hor%C3%A1rio%20para%20meu%20pet.";
 
 document.querySelectorAll('a[href^="https://wa.me/"]').forEach((link) => {
   link.href = WHATSAPP_URL;

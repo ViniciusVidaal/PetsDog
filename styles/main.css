@@ -868,6 +868,16 @@ p {
   margin: 0;
 }
 
+.hours a {
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.hours a:hover {
+  color: var(--gold);
+}
+
 .map-card {
   overflow: hidden;
   min-height: 430px;
